@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="pl">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NoctisFrame · AI Cinema Studio</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;max-width:1120px;padding:22px;background:#0b0c11;color:#f4f2ee;font:16px/1.5 system-ui;color-scheme:dark}
+header,nav,footer{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+b{letter-spacing:2px}i,small{color:#ffae78}small{font:12px monospace;letter-spacing:1px}
+h1{font-size:clamp(29px,5vw,54px);line-height:1;margin:24px 0 12px;letter-spacing:-.05em}
+p,label,footer{color:#bcbcca;font-size:14px}
+main,.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+section{background:#15161e;border:1px solid #30313b;padding:20px;border-radius:20px;min-width:0}
+label{display:block;margin-top:12px}
+textarea,select,button{font:inherit;font-size:16px;border:1px solid #383a46;border-radius:10px;padding:10px;background:#0e1016;color:white;width:100%;margin-top:5px}
+textarea{resize:vertical;min-height:84px;display:block}
+button{cursor:pointer;width:auto;background:#272935;padding:9px 14px;font-size:14px;font-weight:600}
+button:hover{border-color:#ffae78}#save{background:#ffae78;color:#1b100c}
+#out{font:14px/1.6 monospace;color:#d4dfef;height:385px;margin:17px 0}
+#strip{display:flex;gap:4px;margin:16px 0}#strip span{flex:1;background:#574133;text-align:center;padding:7px 0;border-radius:5px;font:13px monospace}#strip span:nth-child(n+4){background:#383756}
+footer{padding:18px 0}output{color:#a5e8c9;font-size:14px}
+@media(max-width:740px){main{grid-template-columns:1fr}body{padding:14px}section{padding:14px}.grid{gap:9px}#out{height:280px}}
+</style>
+<header><b><i>◩</i> NOCTISFRAME</b><button id="lang">English</button></header>
+<h1>AI Cinema Studio</h1>
+<p data-t="Zaplanuj 2 sceny po 15 sekund. Skopiuj opis lub pobierz plan w JSON.|Plan two 15-second scenes. Copy the prompt or download the JSON plan."></p>
+<main>
+<section>
+<nav><small data-t="01 / REŻYSERIA|01 / DIRECTION"></small><button id="example" data-t="Wstaw przykład|Load example"></button></nav>
+<label><span data-t="Bohater, wygląd i miejsce|Character, appearance and location"></span><textarea id="subject" rows="3"></textarea></label>
+<label><span data-t="Scena 1 · Co rozpoczyna historię?|Scene 1 · What starts the story?"></span><textarea id="first"></textarea></label>
+<label><span data-t="Scena 2 · Co się zmienia?|Scene 2 · What changes?"></span><textarea id="last"></textarea></label>
+<div class="grid">
+<label>Format<select id="ratio"><option>9:16</option><option>16:9</option><option>2.39:1</option></select></label>
+<label><span data-t="Kamera|Camera"></span><select id="cam"><option>ARRI Alexa 65</option><option>Sony Venice 2</option><option>RED V-Raptor</option></select></label>
+<label><span data-t="Obiektyw|Lens"></span><select id="lens"><option>35 mm</option><option>24 mm</option><option>50 mm</option><option>85 mm</option></select></label>
+<label><span data-t="Światło|Lighting"></span><select id="light"><option data-t="Neon i mgła|Neon and fog"></option><option data-t="Złota godzina|Golden hour"></option><option data-t="Światło księżyca|Moonlight"></option></select></label>
+</div></section>
+<section>
+<nav><small data-t="02 / PLAN UJĘĆ|02 / SHOT LIST"></small><span>30 s · 24 fps</span></nav>
+<div id="strip"><span>00</span><span>05</span><span>10</span><span>15</span><span>20</span><span>25</span></div>
+<textarea readonly id="out" aria-label="Prompt"></textarea>
+<nav><button id="copy" data-t="Kopiuj opis|Copy prompt"></button><button id="save" data-t="Pobierz JSON ↓|Save JSON ↓"></button></nav>
+<p><output id="status"></output></p>
+<p data-t="Szablon do pracy z Veo lub Gemini. Czasy są wskazówką montażową. Aplikacja działa lokalnie i nie renderuje filmów.|Template for Veo or Gemini. Timing is an editing guide. Runs locally without rendering video."></p>
+</section></main>
+<footer>NOCTISFRAME / 0.1.0 <span>MIT · OFFLINE</span></footer>
+<script>
+const el=id=>document.getElementById(id)
+let language=0, plan
+const tr=s=>s.split('|')[language]
+const fields=['subject','first','last']
+const samples=[
+'Pilotka w bursztynowym hełmie na zamarzniętym jeziorze.|A pilot in an amber helmet on a frozen lake.',
+'Pod lodem zapala się światło. Pilotka klęka i dotyka tafli.|A light glows under the ice. She kneels and touches the surface.',
+'Światło rozciąga się w zarys statku. Pilotka cofa dłoń, gdy statek otwiera oko.|The light traces a ship. She pulls her hand back as the ship opens an eye.']
+function example(){fields.forEach((id,i)=>el(id).value=tr(samples[i]));render()}
+function translate(){
+ document.documentElement.lang=language?'en':'pl'
+ document.querySelectorAll('[data-t]').forEach(node=>node.textContent=tr(node.dataset.t))
+ el('lang').textContent=tr('English|Polski')
+}
+function render(){
+ el('status').textContent=''
+ const [subject,first,last]=fields.map(id=>el(id).value.trim())
+ const incomplete=!subject||!first||!last
+ el('copy').disabled=el('save').disabled=incomplete
+ if(incomplete){el('out').value=tr('Uzupełnij wszystkie trzy pola.|Complete all three fields.');return}
+ const [aspect,camera,lens,light]=['ratio','cam','lens','light'].map(id=>el(id).value)
+ const continuity=tr('Zachowaj wygląd postaci, kierunek ruchu i światło. Bez napisów.|Keep character appearance, screen direction and lighting consistent. No text.')
+ const shots=['Plan ogólny, powolny najazd|Wide shot, slow push in','Plan średni, jazda równoległa|Medium tracking shot','Detal, zatrzymaj na geście|Insert, hold on the gesture','Kontynuuj gest z końca sceny 1|Match the gesture ending scene 1','Odsłoń zmianę ruchem kamery|Reveal the change with a camera move','Zbliżenie na reakcję, spokojny finał|Reaction close-up, settle to a still frame']
+ const scenes=[first,last].map((action,i)=>({scene:i+1,action,shots:shots.slice(i*3,i*3+3).map((s,j)=>({start_s:i*15+j*5,end_s:i*15+j*5+5,direction:tr(s)}))}))
+ plan={duration_s:30,fps:24,aspect,camera,lens,light,subject,continuity,scenes}
+ el('out').value=[subject,[aspect,camera,lens,light,'24 fps'].join(' · '),continuity,...scenes.map(s=>[tr('SCENA |SCENE ')+s.scene+' — '+s.action,...s.shots.map(a=>a.start_s+'–'+a.end_s+' s  '+a.direction)].join('\n'))].join('\n\n')
+}
+el('lang').onclick=()=>{
+ const preset=fields.every((id,i)=>el(id).value===tr(samples[i]))
+ language=1-language;translate();preset?example():render()
+}
+el('example').onclick=example
+document.querySelector('section').oninput=render
+el('copy').onclick=async()=>{
+ try{await navigator.clipboard.writeText(el('out').value);el('status').textContent=tr('Skopiowano.|Copied.')}
+ catch{el('out').select();el('status').textContent=tr('Wybierz Kopiuj w menu zaznaczenia.|Select Copy in the selection menu.')}
+}
+el('save').onclick=()=>{
+ const a=document.createElement('a')
+ a.href=URL.createObjectURL(new Blob([JSON.stringify(plan,null,2)],{type:'application/json'}))
+ a.download='noctisframe.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000)
+}
+translate();example()
+</script>
+</html>

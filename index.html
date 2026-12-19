@@ -1,93 +1,284 @@
 <!doctype html>
 <html lang="pl">
+<head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#101117">
+<link rel="manifest" href="app.webmanifest">
+<link rel="icon" href="icon192.png">
 <title>NoctisFrame · AI Cinema Studio</title>
 <style>
-*{box-sizing:border-box}body{margin:auto;max-width:1120px;padding:22px;background:#0b0c11;color:#f4f2ee;font:16px/1.5 system-ui;color-scheme:dark}
-header,nav,footer{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
-b{letter-spacing:2px}i,small{color:#ffae78}small{font:12px monospace;letter-spacing:1px}
-h1{font-size:clamp(29px,5vw,54px);line-height:1;margin:24px 0 12px;letter-spacing:-.05em}
-p,label,footer{color:#bcbcca;font-size:14px}
-main,.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
-section{background:#15161e;border:1px solid #30313b;padding:20px;border-radius:20px;min-width:0}
-label{display:block;margin-top:12px}
-textarea,select,button{font:inherit;font-size:16px;border:1px solid #383a46;border-radius:10px;padding:10px;background:#0e1016;color:white;width:100%;margin-top:5px}
-textarea{resize:vertical;min-height:84px;display:block}
-button{cursor:pointer;width:auto;background:#272935;padding:9px 14px;font-size:14px;font-weight:600}
-button:hover{border-color:#ffae78}#save{background:#ffae78;color:#1b100c}
-#out{font:14px/1.6 monospace;color:#d4dfef;height:385px;margin:17px 0}
-#strip{display:flex;gap:4px;margin:16px 0}#strip span{flex:1;background:#574133;text-align:center;padding:7px 0;border-radius:5px;font:13px monospace}#strip span:nth-child(n+4){background:#383756}
-footer{padding:18px 0}output{color:#a5e8c9;font-size:14px}
-@media(max-width:740px){main{grid-template-columns:1fr}body{padding:14px}section{padding:14px}.grid{gap:9px}#out{height:280px}}
+*{box-sizing:border-box}
+body{background:#0b0c11;color:#f6f4f1;margin:0 auto;padding:18px;max-width:1180px;font:16px/1.45 system-ui,Arial,sans-serif;color-scheme:dark}
+header,nav,footer,.row{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+b{letter-spacing:2px;font-size:15px}b:before{content:"";display:inline-block;width:17px;height:13px;border:2px solid #ffab73;border-left-width:7px;transform:skew(-16deg);margin-right:9px;vertical-align:-2px}
+button,input,textarea,select{border-radius:10px;border:1px solid #363640;color:inherit;padding:11px;font:inherit;background:#101116;min-width:0;max-width:100%}
+button{background:#24252e;font-size:14px;font-weight:600;cursor:pointer;min-height:44px}
+button:hover,:focus-visible{outline:2px solid #f4a16d;outline-offset:1px}
+button:disabled{opacity:.5;cursor:default}
+.primary{background:#ffb47f;color:#221309;border-color:#ffc296}
+.hero{margin:18px 0;position:relative;overflow:hidden;border-radius:18px;border:1px solid #503635;background:#18131c;padding:32px 22px;isolation:isolate}
+svg{position:absolute;height:100%;right:0;top:0;z-index:-2}
+.hero:after{content:"";position:absolute;left:0;top:0;width:100%;height:100%;background:linear-gradient(90deg,#14131b 5%,#14131bda 37%,transparent 80%);z-index:-1}
+h1{font-size:clamp(29px,5vw,54px);line-height:1.04;letter-spacing:-.05em;margin:12px 0}
+small,summary,.accent{color:#ffb47f;font:600 12px/1.4 monospace;letter-spacing:1px}
+.hero div,footer,p{color:#c1bfca;font-size:14px}
+main,.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+section,details{min-width:0;background:#17181f;padding:20px;border:1px solid #30303b;border-radius:16px;margin-bottom:14px}
+summary{cursor:pointer;padding:3px}
+label{display:block;color:#ceced8;font-size:14px;margin-top:12px}
+input,select,textarea{width:100%;color:#fff;font-size:16px;display:block;margin-top:5px}
+textarea{resize:vertical;min-height:80px}
+.stage{align-self:start;position:sticky;top:10px}
+#track{display:flex;gap:4px;margin:17px 0}
+#track button{flex:1;padding:5px 0;border:0;border-radius:5px;background:#383344;color:#e5dcff;font:14px monospace}
+#track .on{background:#ffb47f;color:#20120a}
+#result{font:14px/1.6 monospace;color:#e1e3ee;height:410px;margin:14px 0}
+#notice{background:#2c2936;padding:14px;border:1px solid #ffb47f;border-radius:12px;position:fixed;bottom:15px;left:50%;transform:translateX(-50%);width:max-content;max-width:90%;z-index:3}
+nav{margin-top:12px}nav button{flex:auto}
+footer{padding:10px 0 42px} [hidden]{display:none!important}
+a{display:none;color:#ffca9d;font-size:14px;margin-top:12px}@media(max-width:820px){a{display:inline-block}main{display:block}.stage{position:static}body{padding:14px}section,details{padding:14px}.grid{gap:9px}.hero{padding:22px 14px}svg{right:-75px}.hero div{max-width:68%}h1{max-width:65%}b{font-size:13px}.hero small{font-size:10px}#result{height:320px}}
 </style>
-<header><b><i>◩</i> NOCTISFRAME</b><button id="lang">English</button></header>
-<h1>AI Cinema Studio</h1>
-<p data-t="Zaplanuj 2 sceny po 15 sekund. Skopiuj opis lub pobierz plan w JSON.|Plan two 15-second scenes. Copy the prompt or download the JSON plan."></p>
-<main>
+</head>
+<body>
+<header><b>NOCTISFRAME</b><div><button hidden id="install" data-i="Instaluj|Install"></button> <button id="lang">English</button></div></header>
+<div class="hero">
+<svg viewBox="0 0 700 200" aria-hidden="true">
+<defs>
+<radialGradient id="sky" cx="73%" cy="59%" r="65%"><stop stop-color="#ffce91"/><stop offset=".23" stop-color="#e16b43"/><stop offset=".55" stop-color="#643748"/><stop offset="1" stop-color="#171623"/></radialGradient>
+<linearGradient id="sun" x2="0" y2="1"><stop stop-color="#170f1c"/><stop offset="1" stop-color="#80332a"/></linearGradient>
+</defs>
+<rect width="700" height="200" fill="url(#sky)"/>
+<circle cx="520" cy="89" r="63" stroke="#ffe0a2" stroke-width="2" fill="url(#sun)"/>
+<circle cx="520" cy="89" r="74" stroke="#ffc999" fill="none" opacity=".42"/>
+<path fill="#743941" d="M0 130L320 60 410 122 436 109 512 151 620 96 642 111 700 65V200H0Z"/>
+<path fill="#412538" d="M0 146L340 87 449 147 503 159 585 136 660 88 700 101V200H0Z"/>
+<path fill="#171421" d="M0 158L355 115 442 158 500 170 561 164 636 131 700 120V200H0Z"/>
+<path fill="#100f17" d="M0 195L413 174 504 159 536 157 575 174 700 138V200H0Z"/>
+<circle cx="520" cy="134" r="3" fill="#100f17"/><path fill="#100f17" d="M516 138L523 137 527 150 524 149 524 160H522L520 150 518 160H515Z"/>
+</svg>
+<small>PROFESSIONAL / 1.0</small><h1>AI Cinema Studio</h1>
+<div id="stats"></div><a href="#preview" data-i="Przejdź do opisu ↓|Jump to prompt ↓"></a></div>
+<main id="edit"><div>
+<details id="library"><summary data-i="MOJE PROJEKTY|MY PROJECTS"></summary>
+<label><span data-i="Zapisane w tej przeglądarce|Saved in this browser"></span><select id="saved"></select></label>
+<nav><button id="open" data-i="Otwórz|Open"></button><button id="remove" data-i="Usuń|Delete"></button><button id="importer" data-i="Wczytaj JSON|Import JSON"></button><input hidden type="file" id="file" accept=".json,application/json"></nav>
+<p data-i="Plik JSON zachowa kopię projektu po wyczyszczeniu danych przeglądarki.|Keep a JSON backup in case you clear browser data."></p></details>
 <section>
-<nav><small data-t="01 / REŻYSERIA|01 / DIRECTION"></small><button id="example" data-t="Wstaw przykład|Load example"></button></nav>
-<label><span data-t="Bohater, wygląd i miejsce|Character, appearance and location"></span><textarea id="subject" rows="3"></textarea></label>
-<label><span data-t="Scena 1 · Co rozpoczyna historię?|Scene 1 · What starts the story?"></span><textarea id="first"></textarea></label>
-<label><span data-t="Scena 2 · Co się zmienia?|Scene 2 · What changes?"></span><textarea id="last"></textarea></label>
-<div class="grid">
-<label>Format<select id="ratio"><option>9:16</option><option>16:9</option><option>2.39:1</option></select></label>
-<label><span data-t="Kamera|Camera"></span><select id="cam"><option>ARRI Alexa 65</option><option>Sony Venice 2</option><option>RED V-Raptor</option></select></label>
-<label><span data-t="Obiektyw|Lens"></span><select id="lens"><option>35 mm</option><option>24 mm</option><option>50 mm</option><option>85 mm</option></select></label>
-<label><span data-t="Światło|Lighting"></span><select id="light"><option data-t="Neon i mgła|Neon and fog"></option><option data-t="Złota godzina|Golden hour"></option><option data-t="Światło księżyca|Moonlight"></option></select></label>
-</div></section>
-<section>
-<nav><small data-t="02 / PLAN UJĘĆ|02 / SHOT LIST"></small><span>30 s · 24 fps</span></nav>
-<div id="strip"><span>00</span><span>05</span><span>10</span><span>15</span><span>20</span><span>25</span></div>
-<textarea readonly id="out" aria-label="Prompt"></textarea>
-<nav><button id="copy" data-t="Kopiuj opis|Copy prompt"></button><button id="save" data-t="Pobierz JSON ↓|Save JSON ↓"></button></nav>
-<p><output id="status"></output></p>
-<p data-t="Szablon do pracy z Veo lub Gemini. Czasy są wskazówką montażową. Aplikacja działa lokalnie i nie renderuje filmów.|Template for Veo or Gemini. Timing is an editing guide. Runs locally without rendering video."></p>
-</section></main>
-<footer>NOCTISFRAME / 0.1.0 <span>MIT · OFFLINE</span></footer>
+<div class="row"><small data-i="01 / PROJEKT|01 / PROJECT"></small><button id="save" class="primary" data-i="Zapisz projekt|Save project"></button></div>
+<label><span data-i="Tytuł|Title"></span><input id="title" maxlength="90"></label>
+<div class="grid" id="basic"></div>
+<label id="refBox" hidden><span data-i="Opis pierwszego kadru • dołącz obraz w generatorze|First frame description • attach your image in the generator"></span><textarea id="ref" maxlength="2500"></textarea></label>
+<label><span data-i="Postać, wygląd i otoczenie|Character, appearance and setting"></span><textarea id="subject" rows="3" maxlength="4000"></textarea></label>
+</section>
+<section><small data-i="02 / SCENARIUSZ|02 / STORY"></small>
+<div class="grid" id="timing"></div><div id="scenes"></div>
+<label><span data-i="Dźwięk i muzyka|Sound and music"></span><input id="sound" maxlength="800"></label>
+</section>
+<section><small data-i="03 / OBRAZ I RUCH|03 / LOOK AND MOTION"></small>
+<div class="grid" id="visual"></div>
+<p data-i="Zmiana języka przełącza szablon i zachowuje własne opisy w języku oryginału.|Switching language changes the template and keeps your own text as written."></p>
+</section></div>
+<section class="stage" id="preview">
+<div class="row"><small data-i="04 / PLAN UJĘĆ|04 / SHOT LIST"></small><span id="counter"></span></div>
+<div id="track"></div>
+<button id="all" data-i="Cały film|Full film"></button>
+<textarea readonly id="result" aria-label="Prompt"></textarea>
+<nav><button class="primary" id="copy" data-i="Kopiuj opis|Copy prompt"></button><button id="json" data-i="Pobierz JSON|Save JSON"></button><button id="txt" data-i="Pobierz TXT|Save TXT"></button></nav>
+<p data-i="Wybierz numer sceny, aby skopiować jej opis. JSON zawiera cały projekt. Czasy są planem montażu. Dopasuj je do limitów generatora.|Select a scene to copy its prompt. JSON includes the whole project. Timings are editing targets. Adapt them to your generator’s limits."></p>
+<button id="reset" data-i="Przywróć przykład|Restore example"></button>
+<br><a href="#edit" data-i="Wróć do edycji ↑|Back to editing ↑"></a></section></main>
+<footer><span>NOCTISFRAME · MIT · 1.0.0</span><span id="offline"></span></footer>
+<output hidden id="notice" role="status"></output>
 <script>
-const el=id=>document.getElementById(id)
-let language=0, plan
-const tr=s=>s.split('|')[language]
-const fields=['subject','first','last']
-const samples=[
-'Pilotka w bursztynowym hełmie na zamarzniętym jeziorze.|A pilot in an amber helmet on a frozen lake.',
-'Pod lodem zapala się światło. Pilotka klęka i dotyka tafli.|A light glows under the ice. She kneels and touches the surface.',
-'Światło rozciąga się w zarys statku. Pilotka cofa dłoń, gdy statek otwiera oko.|The light traces a ship. She pulls her hand back as the ship opens an eye.']
-function example(){fields.forEach((id,i)=>el(id).value=tr(samples[i]));render()}
+'use strict'
+const $=id=>document.getElementById(id)
+let lang=0, selected=-1, plan, timer, offline=false
+const tr=s=>s.split('|')[lang]||s.split('|')[0]
+const range=n=>Array.from({length:n},(_,i)=>String(i+1))
+const options={
+  mode:['basic','Tryb|Mode',['Text to Video','Image to Video']],
+  target:['basic','Generator|Generator',['Google Veo','Gemini Omni']],
+  duration:['timing','Czas (s)|Time (s)',range(60).slice(4)],
+  count:['timing','Sceny|Scenes',range(6)],
+  cuts:['timing','Cięcia na scenę|Cuts per scene',['0','1','2','3']],
+  ratio:['timing','Kadr|Frame',['9:16','16:9','2.39:1','1:1','4:5']],
+  style:['visual','Styl|Style',['Sci-Fi','Cyberpunk','Dark Fantasy','Steampunk','Realizm|Realism','Noir']],
+  camera:['visual','Kamera|Camera',['ARRI Alexa 65','ARRI Mini LF','RED V-Raptor','Sony Venice 2']],
+  lens:['visual','Obiektyw|Lens',['35 mm','18 mm','24 mm','50 mm','85 mm','100 mm Macro']],
+  fps:['visual','Klatki/s|FPS',['24','25','30','48','60']],
+  motion:['visual','Ruch kamery|Movement',['Powolny najazd|Slow dolly in','Statycznie|Locked off','Jazda boczna|Lateral tracking','Orbita 90°|90° orbit','Z ręki|Handheld','Odjazd|Dolly out']],
+  light:['visual','Światło|Light',['Zmierzch|Twilight','Neony|Neon','Złota godzina|Golden hour','Księżyc|Moonlight','Świece|Candlelight','Miękkie dzienne|Soft daylight']],
+  fx:['visual','Efekt|Effect',['Mgła|Mist','Deszcz|Rain','Iskry|Sparks','Śnieg|Snow','Pył|Dust','Brak|None']]
+}
+const fields=['title','subject','ref','sound']
+const presets=['Pod lodem|Beneath the ice','Pilotka w bursztynowym hełmie stoi na zamarzniętym jeziorze. Na horyzoncie czarne góry.|A pilot in an amber helmet stands on a frozen lake. Black mountains line the horizon.','','Trzask lodu i niski puls spod tafli.|Cracking ice and a low pulse from below.','Pod lodem zapala się światło. Pilotka klęka i dotyka tafli.|A light glows under the ice. She kneels and touches the surface.','Światło odsłania zarys statku. Pilotka cofa dłoń, gdy statek otwiera oko.|Light reveals a ship. She pulls her hand back as it opens an eye.']
+const defaultValues={duration:'30',count:'2',cuts:'2'}
+for(const [id,[group,label,values]] of Object.entries(options)){
+ const box=document.createElement('label'),name=document.createElement('span'),sel=document.createElement('select')
+ name.dataset.i=label;sel.id=id
+ values.forEach((v,i)=>{const op=new Option(tr(v),String(i));op.dataset.i=v;sel.add(op)})
+ box.append(name,sel);$(group).append(box)
+}
+for(let i=0;i<6;i++){
+ const box=document.createElement('div')
+ box.id='box'+i
+ box.innerHTML='<label><span id="label'+i+'"></span><textarea rows="3" maxlength="3000" id="action'+i+'"></textarea></label><label><span data-i="Dialog i mówca (opcjonalnie)|Dialogue and speaker (optional)"></span><input maxlength="700" id="line'+i+'"></label>'
+ $('scenes').append(box);fields.push('action'+i,'line'+i)
+}
+function sample(id){
+ const i=fields.indexOf(id)
+ return tr(presets[i<4?i:i===4?4:i===6?5:6]||'')
+}
 function translate(){
- document.documentElement.lang=language?'en':'pl'
- document.querySelectorAll('[data-t]').forEach(node=>node.textContent=tr(node.dataset.t))
- el('lang').textContent=tr('English|Polski')
+ document.documentElement.lang=lang?'en':'pl';$('lang').textContent=lang?'Polski':'English'
+ document.querySelectorAll('[data-i]').forEach(n=>n.textContent=tr(n.dataset.i))
+ $('offline').textContent=offline?tr('Dostępna offline|Offline ready'):tr('Praca lokalna|Local processing')
+}
+function reset(){
+ for(const id of fields)$(id).value=sample(id)
+ for(const [id,[,,values]] of Object.entries(options))$(id).selectedIndex=defaultValues[id]?values.indexOf(defaultValues[id]):0
+ selected=-1;render()
+}
+function notify(s){
+ clearTimeout(timer);$('notice').textContent=tr(s);$('notice').hidden=false
+ timer=setTimeout(()=>$('notice').hidden=true,3600)
+}
+const idx=id=>$(id).selectedIndex
+const value=id=>tr(options[id][2][idx(id)])
+const get=id=>$(id).value.trim()
+const styleNotes=['Techniczne detale i realistyczna skala|Precise engineering and believable scale','Warstwowe miasto i chromowane detale|Layered cityscapes and chrome details','Gotyckie formy i głębokie cienie|Gothic forms and deep shadows','Patynowany mosiądz i mechanika zegarowa|Aged brass and clockwork','Naturalne faktury i stonowane barwy|Natural textures and muted colors','Monochromatyczny kontrast|Monochrome contrast']
+function build(){
+ const count=+value('count'),duration=+value('duration'),per=1+Number(value('cuts')),fps=+value('fps')
+ const boundary=i=>Math.round(i*duration*fps/(count*per))
+ const seconds=i=>+(boundary(i)/fps).toFixed(3)
+ const shots=['Plan ogólny, ustal położenie postaci|Wide shot, establish geography','Plan średni, śledź akcję|Medium shot, follow the action','Detal istotnego elementu|Insert on a key detail','Zbliżenie na reakcję|Close-up on the reaction']
+ const look=['style','camera','lens','motion','light','fx','ratio'].map(value).join(' · ')+' · '+fps+' fps'
+ const continuity=tr('Zachowaj tożsamość, strój, naturalną anatomię, kierunek ruchu i spójne światło. Bez napisów i logo.|Preserve identity, clothing, natural anatomy, screen direction and lighting. No captions or logos.')
+ const scenes=[]
+ for(let i=0;i<count;i++){
+  const list=[]
+  for(let j=0;j<per;j++){
+   const k=i*per+j
+   const direction=idx('mode')&&i===0&&j===0?tr('Zachowaj kompozycję obrazu, wprowadź ruch stopniowo|Preserve image composition and introduce motion gradually'):per===1?tr('Jedno ciągłe ujęcie|One uninterrupted take'):tr(shots[j===per-1?3:j])
+   list.push({start_s:seconds(k),end_s:seconds(k+1),startFrame:boundary(k),endFrameExclusive:boundary(k+1),direction})
+  }
+  const action=get('action'+i),dialogue=get('line'+i)
+  const prompt=[
+   idx('target')?tr('Gemini Omni • Stwórz scenę filmową według poniższego planu. Zachowaj dokładną kolejność ujęć.|Gemini Omni • Create a cinematic scene following the shot list in order.'):tr('Veo • Filmowe ujęcia, naturalna fizyka ruchu.|Veo • Cinematic footage, physically plausible motion.'),
+   tr('Scena |Scene ')+(i+1)+'/'+count+' · '+seconds(i*per)+'–'+seconds((i+1)*per)+' s',
+   look,tr(styleNotes[idx('style')]),get('subject'),
+   idx('mode')?(i?tr('Zachowaj wygląd z obrazu referencyjnego. |Match the reference appearance. '):tr('Rozpocznij od kadru referencyjnego. |Start from the reference frame. '))+get('ref'):'',
+   i?tr('Kontynuuj ostatni kadr poprzedniej sceny. Poprzednia akcja: |Continue from the previous final frame. Previous action: ')+get('action'+(i-1)):'',
+   tr('Akcja: |Action: ')+action,
+   ...list.map(s=>(s.start_s)+'–'+(s.end_s)+' s · '+s.direction),
+   get('sound')?tr('Dźwięk: |Audio: ')+get('sound'):'',
+   dialogue?tr('Dialog, synchronizacja ust: |Lip-synced dialogue: ')+dialogue:tr('Bez dialogu.|No dialogue.'),continuity
+  ].filter(Boolean).join('\n')
+  scenes.push({number:i+1,action,dialogue,shots:list,prompt})
+ }
+ return {title:get('title'),target:value('target'),mode:value('mode'),duration,fps,look,scenes}
 }
 function render(){
- el('status').textContent=''
- const [subject,first,last]=fields.map(id=>el(id).value.trim())
- const incomplete=!subject||!first||!last
- el('copy').disabled=el('save').disabled=incomplete
- if(incomplete){el('out').value=tr('Uzupełnij wszystkie trzy pola.|Complete all three fields.');return}
- const [aspect,camera,lens,light]=['ratio','cam','lens','light'].map(id=>el(id).value)
- const continuity=tr('Zachowaj wygląd postaci, kierunek ruchu i światło. Bez napisów.|Keep character appearance, screen direction and lighting consistent. No text.')
- const shots=['Plan ogólny, powolny najazd|Wide shot, slow push in','Plan średni, jazda równoległa|Medium tracking shot','Detal, zatrzymaj na geście|Insert, hold on the gesture','Kontynuuj gest z końca sceny 1|Match the gesture ending scene 1','Odsłoń zmianę ruchem kamery|Reveal the change with a camera move','Zbliżenie na reakcję, spokojny finał|Reaction close-up, settle to a still frame']
- const scenes=[first,last].map((action,i)=>({scene:i+1,action,shots:shots.slice(i*3,i*3+3).map((s,j)=>({start_s:i*15+j*5,end_s:i*15+j*5+5,direction:tr(s)}))}))
- plan={duration_s:30,fps:24,aspect,camera,lens,light,subject,continuity,scenes}
- el('out').value=[subject,[aspect,camera,lens,light,'24 fps'].join(' · '),continuity,...scenes.map(s=>[tr('SCENA |SCENE ')+s.scene+' — '+s.action,...s.shots.map(a=>a.start_s+'–'+a.end_s+' s  '+a.direction)].join('\n'))].join('\n\n')
+ const duration=+value('duration')
+ $('count').options[5].disabled=duration<6
+ if(+value('count')>duration)$('count').selectedIndex=duration-1
+ const count=+value('count'),max=Math.min(4,Math.floor(duration/count))
+ Array.from($('cuts').options).forEach((op,i)=>op.disabled=i>=max)
+ if(idx('cuts')>=max)$('cuts').selectedIndex=max-1
+ $('refBox').hidden=!idx('mode')
+ if(selected>=count)selected=-1
+ plan=build()
+ const total=count*(idx('cuts')+1)
+ $('stats').textContent=value('target')+'  /  '+duration+' s  /  '+value('ratio')
+ $('counter').textContent=tr('Ujęcia: |Shots: ')+total
+ $('track').textContent=''
+ for(let i=0;i<6;i++){
+  $('box'+i).hidden=i>=count
+  if(i>=count)continue
+  const list=plan.scenes[i].shots
+  const title=tr('Scena |Scene ')+(i+1)+' · '+list[0].start_s+'–'+list[list.length-1].end_s+' s'
+  $('label'+i).textContent=title
+  const b=document.createElement('button');b.textContent='0'+(i+1);b.setAttribute('aria-label',title);b.className=selected===i?'on':''
+  b.onclick=()=>{selected=i;render()};$('track').append(b)
+ }
+ const ready=get('title')&&get('subject')&&(!idx('mode')||get('ref'))&&plan.scenes.every(s=>s.action)
+ $('result').value=ready?(selected<0?plan.scenes.map(s=>s.prompt).join('\n\n'):plan.scenes[selected].prompt):tr('Uzupełnij tytuł, opis postaci, opis kadru w trybie obrazu i akcję każdej sceny.|Fill in the title, character, image description in image mode and action for each scene.')
+ $('copy').disabled=$('txt').disabled=!ready
+ $('all').disabled=selected<0
 }
-el('lang').onclick=()=>{
- const preset=fields.every((id,i)=>el(id).value===tr(samples[i]))
- language=1-language;translate();preset?example():render()
+const key='noctisframe-v1'
+function snapshot(){
+ const inputs={}
+ for(const id of fields)inputs[id]=$(id).value
+ for(const id of Object.keys(options))inputs[id]=idx(id)
+ return {schema:'noctisframe-1',lang,inputs,plan}
 }
-el('example').onclick=example
-document.querySelector('section').oninput=render
-el('copy').onclick=async()=>{
- try{await navigator.clipboard.writeText(el('out').value);el('status').textContent=tr('Skopiowano.|Copied.')}
- catch{el('out').select();el('status').textContent=tr('Wybierz Kopiuj w menu zaznaczenia.|Select Copy in the selection menu.')}
+function restore(data){
+ const p=data.inputs
+ if(data.schema!=='noctisframe-1'||![0,1].includes(data.lang)||!p||
+ fields.some(id=>typeof p[id]!=='string'||p[id].length>$(id).maxLength)||
+ Object.keys(options).some(id=>!Number.isInteger(p[id])||p[id]<0||p[id]>=options[id][2].length))throw Error()
+ lang=data.lang;translate()
+ for(const id of fields)$(id).value=p[id]
+ for(const id of Object.keys(options))$(id).selectedIndex=p[id]
+ selected=-1;render()
 }
-el('save').onclick=()=>{
+function projects(){return JSON.parse(localStorage.getItem(key)||'[]')}
+function refresh(){
+ $('saved').textContent=''
+ try{projects().forEach((item,i)=>$('saved').add(new Option(item.inputs.title,i)))}catch(e){notify('Brak dostępu do pamięci. Pobierz JSON.|Storage unavailable. Save JSON instead.')}
+ $('remove').disabled=$('open').disabled=!$('saved').length
+}
+const replace=()=>confirm(tr('Zastąpić bieżącą pracę? Niezapisane zmiany znikną.|Replace current work? Unsaved edits will be lost.'))
+$('save').onclick=()=>{
+ if(!get('title'))return notify('Podaj tytuł.|Enter a title.')
+ try{
+  const a=projects(),i=a.findIndex(p=>p.inputs.title.trim()===get('title'))
+  if(i>=0){if(!confirm(tr('Nadpisać projekt o tym tytule?|Overwrite the project with this title?')))return;a.splice(i,1)}
+  a.unshift(snapshot());localStorage.setItem(key,JSON.stringify(a));refresh();notify('Zapisano w Moich projektach.|Saved to My projects.')
+ }catch(e){notify('Zapis lokalny niedostępny. Pobierz JSON.|Local save unavailable. Save JSON.')}
+}
+$('open').onclick=()=>{try{if(replace())restore(projects()[idx('saved')])}catch(e){notify('Błąd odczytu.|Cannot load project.')}}
+$('remove').onclick=()=>{
+ if(!confirm(tr('Usunąć wybraną kopię z tego urządzenia?|Delete selected local copy?')))return
+ try{const a=projects();a.splice(idx('saved'),1);localStorage.setItem(key,JSON.stringify(a));refresh()}catch(e){notify('Błąd usuwania.|Cannot delete.')}
+}
+$('importer').onclick=()=>$('file').click()
+$('file').onchange=async()=>{
+ const file=$('file').files[0];if(!file)return
+ try{if(file.size>2000000)throw Error()
+ const data=JSON.parse(await file.text());if(replace()){restore(data);notify('Wczytano projekt.|Project imported.')}}
+ catch(e){notify('Wybierz plik projektu NoctisFrame 1.0.|Choose a NoctisFrame 1.0 project file.')}
+ $('file').value=''
+}
+function download(json){
  const a=document.createElement('a')
- a.href=URL.createObjectURL(new Blob([JSON.stringify(plan,null,2)],{type:'application/json'}))
- a.download='noctisframe.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000)
+ a.href=URL.createObjectURL(new Blob([json?JSON.stringify(snapshot(),null,2):$('result').value],{type:json?'application/json':'text/plain;charset=utf-8'}))
+ a.download=(get('title')||'NoctisFrame').replace(/[^a-zA-Z0-9ąćęłńóśźżĄĆĘŁŃÓŚŹŻ_-]+/g,'-')+(json?'.json':'.txt')
+ document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),30000)
 }
-translate();example()
+$('json').onclick=()=>download(true)
+$('txt').onclick=()=>download(false)
+$('copy').onclick=async()=>{
+ try{await navigator.clipboard.writeText($('result').value);notify('Skopiowano.|Copied.')}
+ catch(e){$('result').focus();$('result').select();notify('Wybierz Kopiuj w menu zaznaczenia.|Choose Copy from the selection menu.')}
+}
+$('all').onclick=()=>{selected=-1;render()}
+$('reset').onclick=()=>{if(replace())reset()}
+$('lang').onclick=()=>{
+ const preset=fields.filter(id=>$(id).value===sample(id))
+ lang=1-lang;translate();preset.forEach(id=>$(id).value=sample(id));render()
+}
+document.querySelector('main').addEventListener('input',e=>{if(e.target.id!=='file'&&e.target.id!=='saved')render()})
+translate();reset();refresh()
+let installer
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installer=e;$('install').hidden=false})
+$('install').onclick=()=>{installer.prompt();$('install').hidden=true}
+if('serviceWorker' in navigator&&location.protocol!=='file:'){
+ navigator.serviceWorker.register('./sw.js').then(()=>navigator.serviceWorker.ready).then(()=>{
+  offline=true;translate()
+ }).catch(()=>notify('Tryb offline niedostępny.|Offline mode unavailable.'))
+}
 </script>
-</html>
+</body></html>
